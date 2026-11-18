@@ -24,5 +24,20 @@ function leer_env(string $fichero): array
 //         En este fichero no puede quedar escrita ninguna contraseña.
 function conectar(): PDO
 {
-    throw new RuntimeException('Sin hacer: conectar() (C2)');
+    // Lee las variables de configuración del servidor
+    $cfg = leer_env('/etc/radio/radio.env');
+    
+    $host = $cfg['DB_HOST'];
+    $db   = $cfg['DB_NAME'];
+    $user = $cfg['DB_USER'];
+    $pass = $cfg['DB_PASS'];
+    
+    // Construye el DSN con charset=utf8mb4
+    $dsn = "mysql:host=$host;dbname=$db;charset=utf8mb4";
+    
+    // Devuelve la conexión PDO con los atributos requeridos
+    return new PDO($dsn, $user, $pass, [
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
+    ]);
 }
